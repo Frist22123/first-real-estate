@@ -5,12 +5,14 @@ services:
     plan: free
     region: singapore
     buildCommand: npm ci --prefix client --include=dev && npm run build --prefix client && npm ci --prefix server --omit=dev
-    startCommand: cd server && node server.js
+    startCommand: cd server && node src/seed.js && node server.js
     healthCheckPath: /api/v1/health
     envVars:
       - key: NODE_VERSION
-        value: "26.12.1"
+        value: "26"
       - key: JWT_SECRET
         generateValue: true
       - key: MONGODB_URI
+        sync: false
+      - key: DEMO_PASSWORDS
         sync: false

@@ -47,7 +47,14 @@ const seedDatabase = async () => {
         role: "user",
       },
     ];
-    writeFileSync("../Test-IDs.txt", accounts.map(a=>[a.role,a.name,a.email,a.password].join(" | ")).join("\r\n"),{flag:"wx"});
+    const supplied = process.env.DEMO_PASSWORDS;
+    if (supplied) {
+      const passwords = supplied.split(",");
+      if (passwords.length !== accounts.length || passwords.some(p => p.length < 12 || p.length > 64) || new Set(passwords).size !== 4) throw new Error("Provide 4 distinct test passwords");
+      accounts.forEach((account,i) => {account.password = passwords[i]});
+    } else if (process.env.RENDER) {
+      throw new Error("Missing DEMO_PASSWORDS");
+    } else writeFileSync("../Test-IDs.txt", accounts.map(a=>[a.role,a.name,a.email,a.password].join(" | ")).join("\r\n"),{flag:"wx"});
     const users = await User.create(accounts);
 
     const agent1Id = users[1]._id;
